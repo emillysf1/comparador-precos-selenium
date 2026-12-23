@@ -10,7 +10,75 @@ from selenium.webdriver.chrome.options import Options
 opcoes = Options()
 opcoes.add_argument("--disable-blink-features=AutomationControlled")
 
-produto = input('Qual produto deseja verificar: ').strip().upper()
+print("Tipos de produto:\n1. Eletrônicos\n2. Jogos | Mídia\n3. Móveis\n4. Eletrodomésticos\n5. Acessórios para eletrônicos\n6. Outros")
+categoria = input("Escolha o tipo de produtos: ").strip()
+
+produto = input("Qual produto deseja verificar: ").strip().upper()
+
+if categoria == "1":
+    palavras_bloqueadas = [
+        "jogo", "jogos", "game", "mídia", "midia", "cd", "disco",
+        "controle", "dualsense", "capa", "suporte", "base", "fone", "adesivo",
+        "collection", "vol.", "bundle", "deluxe", "standard", "midia fisica", "mídia física", "portal"
+    ]
+
+elif categoria == "2":
+    palavras_bloqueadas = [
+        "console", "aparelho", "videogame", "slim", "pro", "825gb",
+        "1tb", "2tb", "edição digital", "controle", "dualsense",
+        "headset", "fone", "base", "suporte", "capa", "skin", "cabo",
+        "carregador", "volante", "câmera", "camera"
+    ]
+
+elif categoria == "3":
+    palavras_bloqueadas = [
+        "capa", "protetor", "manta", "forro", "toalha", "saia", "impermeável", 
+        "impermeavel", "puxador", "maçaneta", "macaneta", "dobradiça", "dobradica",
+        "corrediça", "corredica", "trilho", "fechadura", "chave", "parafuso", "pé", 
+        "pés", "rodízio", "rodinha", "amortecedor", "pistão", "pistao",
+        "almofada", "encosto", "assento", "braço", "tampo", "porta avulsa", 
+        "gaveta avulsa", "prateleira avulsa", "espuma", "tecido", "tinta", 
+        "cola", "kit reparo", "miniatura", "boneca", "barbie", "casinha", "brinquedo", "lego"
+    ]
+
+elif categoria == "4":
+    palavras_bloqueadas = [
+        "peça", "peca", "reposição", "reposicao", "original", "compatível", "compativel",
+        "borracha", "gaxeta", "vedação", "vedacao", "placa", "módulo", "modulo", "sensor", 
+        "termostato", "timer", "motor", "compressor", "ventoinha", "hélice", "helice", 
+        "turbina", "resistência", "resistencia", "queimador", "boca de fogão", "trempe", 
+        "grade", "botão", "botao", "manípulo", "manipulo", "puxador", "dobradiça", "dobradica",
+        "prato", "cruzeta", "anel giratório", "mica", "magnetron", "filtro", "refil", "mangueira", 
+        "válvula", "valvula", "bomba", "correia", "polia", "rolamento", "retentor", "agitador", "cesto",
+        "gaveta", "prateleira", "porta avulsa", "vidro da porta", "tampa",
+        "copo", "jarra", "lâmina", "lamina", "faca", "arrastador", "acoplamento",
+        "cabo", "fio", "plugue", "tomada", "adaptador", "extensão", "extensao",
+        "cano", "tubo", "conexão", "conexao", "registro", "kit instalação",
+        "gás", "gas", "fluido", "óleo", "oleo", "limpa", "limpador", "desengordurante", 
+        "tira manchas", "descalcificante", "odorizador", "cheirinho", "pastilha", 
+        "saco", "saquinho", "forma de gelo", "brinquedo", "infantil", "criança", "crianca", "miniatura"
+    ]
+
+elif categoria == "5":
+    palavras_bloqueadas = [
+        "smartphone", "celular", "aparelho", "console", "videogame",
+        "notebook", "laptop", "computador", "pc gamer", "cpu",
+        "televisão", "televisao", "smart tv", "monitor", "tablet", "ipad",
+        "caixa de som", "soundbar", "home theater",
+        "tela frontal", "display", "touch screen", "lcd", "vidro traseiro",
+        "carcaça", "carcaca", "chassi", "tampa traseira",
+        "bateria interna", "flex", "cabo flat", "conector de carga",
+        "placa mãe", "placa mae", "placa principal", "processador",
+        "memória ram", "memoria ram", "hd ", "ssd ", "cooler interno",
+        "alto falante interno", "câmera traseira", "camera frontal",
+        "botão power", "gaveta chip", "slot", "solda", "reparo",
+        "caixa vazia", "somente caixa", "apenas caixa",
+        "sucata", "retirada de peças", "com defeito", "não liga", "nao liga",
+        "jogo", "jogos", "mídia física", "midia fisica", "gift card", "código", "codigo"
+    ]
+
+else:
+    palavras_bloqueadas = []
 
 navegador = webdriver.Chrome(options=opcoes) #options=opcoes depois de webdrive é uma forma de passar as opções que foram definidas acima para o navegador
 navegador.get('https://google.com.br') 
@@ -74,4 +142,35 @@ for card in cards:
 
 print("Total de produtos salvos:", len(produtos_encontrados))
 
-            
+produtos_validados = []
+
+for item in produtos_encontrados:
+    bloqueado = False
+    for palavra in palavras_bloqueadas:
+        if palavra in item["titulo"].lower():
+            bloqueado = True
+            break
+    if not bloqueado:
+        produtos_validados.append(item)
+
+if len(produtos_validados) > 0:
+    maior_preco = max(item["preco"] for item in produtos_validados)
+    produtos_validados = [
+        item for item in produtos_validados if item["preco"] >= maior_preco * 0.25
+    ]
+
+ranking = sorted(produtos_validados, key= lambda x: x["preco"])
+top3 = ranking[:3]
+
+print("\n" + "=" * 50)
+print(f"TOP 3 MELHORES OFERTAS PARA: {produto}")
+print("=" * 50)
+
+for posicao, item in enumerate(top3, start=1):
+    print(f"\n{posicao}º LUGAR: {item['titulo']}")
+    print(f"Preço: R$ {item['preco']:.2f}")
+    print(f"Avaliação: {item['avaliacao']}")
+    print(f"Link: {item['link']}")
+    print("-" * 50)
+
+navegador.quit()
